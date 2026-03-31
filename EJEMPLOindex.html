@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BigBosses — Barbería Premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================
+       VARIABLES & RESET
+    ============================ */
+    :root {
+      /* Paleta refinada: Dorados más elegantes y oscuros más profundos */
+      --gold:        #D4AF37; 
+      --gold-light:  #F3E5AB;
+      --gold-dark:   #AA8C2C;
+      --dark-bg:     #050505;
+      --dark-surface:#121212;
+      --dark-border: rgba(255, 255, 255, 0.08);
+      --gray-text:   #A0A0A0;
+      --white:       #F9F9F9;
+      
+      /* Tipografía: Inter para mejor legibilidad en UI, Playfair para elegancia */
+      --font-title:  'Playfair Display', serif;
+      --font-body:   'Inter', sans-serif;
+      
+      --transition:  0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      --radius-sm:   6px;
+      --radius-md:   12px;
+      --radius-lg:   24px;
+    }
+
+    *, *::before, *::after { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+
+    html { 
+      scroll-behavior: smooth; 
+      font-size: 16px; 
+    }
+
+    body {
+      background: var(--dark-bg);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { display: block; width: 100%; height: auto; }
+    a  { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ============================
+       UTILITIES & TYPOGRAPHY
+    ============================ */
+    .section-padding { padding: 8rem 1.5rem; }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .section-title {
+      font-family: var(--font-title);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .section-title span { color: var(--gold); font-style: italic; }
+
+    .gold-line {
+      display: block;
+      width: 60px;
+      height: 2px;
+      background: var(--gold);
+      margin: 0 auto 4rem;
+      border-radius: 2px;
+    }
+
+    /* Botones Premium */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1rem 2.5rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-gold {
+      background: var(--gold);
+      color: var(--dark-bg);
+    }
+    .btn-gold:hover {
+      background: var(--gold-light);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.2);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border-color: var(--dark-border);
+      backdrop-filter: blur(10px);
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    /* Animaciones Scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+
+    /* ============================
+       NAVBAR (Glassmorphism)
+    ============================ */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1.5rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all var(--transition);
+      border-bottom: 1px solid transparent;
+    }
+    #navbar.scrolled {
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 1rem 3rem;
+      border-bottom: 1px solid var(--dark-border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links { display: flex; gap: 2.5rem; }
+    .nav-links a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-text);
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -6px; left: 0;
+      width: 0; height: 1px; background: var(--gold);
+      transition: width var(--transition);
+    }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* Menú Móvil */
+    .hamburger {
+      display: none; flex-direction: column; gap: 6px;
+      background: none; border: none; cursor: pointer; z-index: 1001;
+    }
+    .hamburger span {
+      display: block; width: 30px; height: 1px; background: var(--white);
+      transition: all var(--transition);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      position: fixed; inset: 0; background: var(--dark-bg);
+      z-index: 999; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2rem;
+      opacity: 0; pointer-events: none; transition: opacity var(--transition);
+    }
+    .mobile-menu.open { opacity: 1; pointer-events: all; }
+    .mobile-menu a {
+      font-family: var(--font-title); font-size: 2.5rem;
+      color: var(--white); transition: color var(--transition);
+    }
+    .mobile-menu a:hover { color: var(--gold); font-style: italic; }
+
+    /* ============================
+       HERO SECTION
+    ============================ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; padding: 0 1.5rem; text-align: center;
+      background: radial-gradient(circle at 50% 0%, #1a1a1a 0%, var(--dark-bg) 70%);
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 800px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.5rem 1.2rem; border: 1px solid var(--dark-border);
+      border-radius: 50px; font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gray-text); margin-bottom: 2.5rem;
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(4px);
+    }
+    .hero-badge svg { color: var(--gold); }
+
+    .hero-title {
+      font-family: var(--font-title);
+      font-size: clamp(4rem, 12vw, 8.5rem);
+      font-weight: 900; line-height: 1;
+      letter-spacing: -0.03em; margin-bottom: 1.5rem;
+    }
+    .hero-title span { color: var(--gold); }
+
+    .hero-desc {
+      font-size: 1.1rem; color: var(--gray-text);
+      max-width: 500px; margin: 0 auto 3rem; line-height: 1.8;
+    }
+
+    .hero-btns { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+
+    /* ============================
+       SERVICIOS (Grid Premium)
+    ============================ */
+    #servicios { background: var(--dark-bg); }
+
+    .servicios-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .servicio-card {
+      background: var(--dark-surface);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-md);
+      padding: 3rem 2.5rem;
+      transition: all var(--transition);
+      display: flex; flex-direction: column;
+      position: relative; overflow: hidden;
+    }
+    .servicio-card::after {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(180deg, rgba(212,175,55,0.05) 0%, transparent 100%);
+      opacity: 0; transition: opacity var(--transition); pointer-events: none;
+    }
+    .servicio-card:hover {
+      border-color: rgba(212, 175, 55, 0.3);
+      transform: translateY(-8px);
+    }
+    .servicio-card:hover::after { opacity: 1; }
+
+    .servicio-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 1.5rem; border-bottom: 1px solid var(--dark-border); padding-bottom: 1.5rem;
+    }
+    .servicio-name { font-family: var(--font-title); font-size: 1.5rem; color: var(--white); }
+    .servicio-price { font-size: 1.25rem; font-weight: 600; color: var(--gold); }
+    .servicio-desc { color: var(--gray-text); font-size: 0.95rem; line-height: 1.7; }
+
+    /* ============================
+       EQUIPO
+    ============================ */
+    #equipo { background: var(--dark-surface); }
+
+    .equipo-grid { display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; }
+
+    .barbero-card {
+      flex: 1 1 350px; max-width: 400px;
+      text-align: center;
+    }
+    .barbero-img-wrapper {
+      width: 180px; height: 180px; margin: 0 auto 2rem;
+      border-radius: 50%; padding: 6px;
+      background: linear-gradient(135deg, var(--gold) 0%, transparent 100%);
+      position: relative;
+    }
+    .barbero-img {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: var(--dark-bg); display: flex; align-items: center; justify-content: center;
+      font-size: 4rem; border: 2px solid var(--dark-bg);
+    }
+    .barbero-name { font-family: var(--font-title); font-size: 2rem; margin-bottom: 0.5rem; }
+    .barbero-role { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1.5rem; display: block; }
+
+    /* ============================
+       GALERÍA (Estilo Masonry/Grid)
+    ============================ */
+    #galeria { background: var(--dark-bg); }
+
+    .galeria-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    }
+    .galeria-item {
+      position: relative; border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 4/5;
+    }
+    .galeria-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .galeria-overlay {
+      position: absolute; inset: 0; background: rgba(5,5,5,0.6);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity var(--transition);
+      backdrop-filter: blur(3px);
+    }
+    .galeria-item:hover img { transform: scale(1.05); }
+    .galeria-item:hover .galeria-overlay { opacity: 1; }
+    .galeria-overlay svg { color: var(--gold); transform: translateY(10px); transition: transform var(--transition); }
+    .galeria-item:hover .galeria-overlay svg { transform: translateY(0); }
+
+    /* ============================
+       TESTIMONIOS
+    ============================ */
+    #testimonios { background: var(--dark-surface); text-align: center; }
+    .testimonio-slide { display: none; animation: fadeUp 0.6s ease; max-width: 800px; margin: 0 auto; }
+    .testimonio-slide.active { display: block; }
+    
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+    .testimonio-text { font-family: var(--font-title); font-size: clamp(1.5rem, 3vw, 2.2rem); font-style: italic; line-height: 1.5; margin-bottom: 2rem; }
+    .testimonio-author { font-size: 0.9rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); }
+    
+    .slider-dots { display: flex; justify-content: center; gap: 0.8rem; margin-top: 3rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dark-border); cursor: pointer; transition: all var(--transition); }
+    .dot.active { background: var(--gold); transform: scale(1.2); }
+
+    /* ============================
+       CTA & FOOTER
+    ============================ */
+    #contacto { background: var(--dark-bg); }
+    .contacto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .contacto-info h3 { font-family: var(--font-title); font-size: 2.5rem; margin-bottom: 2.5rem; }
+    
+    .contact-item { display: flex; gap: 1.5rem; margin-bottom: 2rem; }
+    .contact-icon { width: 50px; height: 50px; border: 1px solid var(--dark-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gold); }
+    .contact-text strong { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray-text); margin-bottom: 0.3rem; }
+    .contact-text span, .contact-text a { font-size: 1.1rem; color: var(--white); transition: color var(--transition); }
+    .contact-text a:hover { color: var(--gold); }
+
+    .mapa-container { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--dark-border); height: 100%; min-height: 400px; }
+    .mapa-container iframe { width: 100%; height: 100%; filter: grayscale(100%) invert(90%) contrast(1.2); }
+
+    footer { background: var(--dark-bg); border-top: 1px solid var(--dark-border); padding: 3rem 1.5rem; text-align: center; }
+    .footer-logo { font-family: var(--font-title); font-size: 1.5rem; color: var(--white); margin-bottom: 1rem; }
+    .footer-logo span { color: var(--gold); }
+    .footer-copy { color: var(--gray-text); font-size: 0.85rem; }
+
+    /* Floating WP */
+    .whatsapp-float {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 990;
+      width: 60px; height: 60px; border-radius: 50%; background: #25D366;
+      display: flex; align-items: center; justify-content: center; color: white;
+      box-shadow: 0 10px 30px rgba(37, 211, 102, 0.3); transition: all var(--transition);
+    }
+    .whatsapp-float:hover { transform: scale(1.1) translateY(-5px); box-shadow: 0 15px 35px rgba(37, 211, 102, 0.4); }
+
+    /* ============================
+       RESPONSIVE
+    ============================ */
+    @media (max-width: 992px) {
+      .contacto-grid { grid-template-columns: 1fr; }
+      .galeria-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      #navbar { padding: 1.2rem 1.5rem; }
+      #navbar.scrolled { padding: 1rem 1.5rem; }
+      .section-padding { padding: 5rem 1.5rem; }
+      .hero-btns { flex-direction: column; width: 100%; }
+      .btn { width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .galeria-grid { grid-template-columns: 1fr; }
+      .servicio-card { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">Big<span>Bosses</span></a>
+    <ul class="nav-links">
+      <li><a href="#hero">Inicio</a></li>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#equipo">Equipo</a></li>
+      <li><a href="#galeria">Galería</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+    <a href="https://wa.me/5493874890666?text=Hola%20BigBosses%2C%20quiero%20reservar%20un%20turno." target="_blank" class="btn btn-gold nav-cta">Reservar Turno</a>
+    <button class="hamburger" id="hamburger" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#hero" onclick="closeMobile()">Inicio</a>
+    <a href="#servicios" onclick="closeMobile()">Servicios</a>
+    <a href="#equipo" onclick="closeMobile()">Equipo</a>
+    <a href="#galeria" onclick="closeMobile()">Galería</a>
+    <a href="#contacto" onclick="closeMobile()">Contacto</a>
+  </div>
+
+  <section id="hero">
+    <div class="hero-content">
+      <div class="hero-badge reveal">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+        Premium Grooming
+      </div>
+      <h1 class="hero-title reveal delay-1">Estilo con <span>Identidad</span></h1>
+      <p class="hero-desc reveal delay-2">La barbería definitiva en el corazón de Gualeguaychú. Cortes de precisión, afeitados clásicos y una experiencia de nivel superior.</p>
+      <div class="hero-btns reveal delay-3">
+        <a href="https://wa.me/5493874890666?text=Hola%20BigBosses%2C%20quiero%20reservar%20un%20turno." target="_blank" class="btn btn-gold">Agendar Cita</a>
+        <a href="#servicios" class="btn btn-outline">Ver Menú</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="servicios" class="section-padding container">
+    <h2 class="section-title reveal">Nuestros <span>Servicios</span></h2>
+    <span class="gold-line reveal"></span>
+    <div class="servicios-grid">
+      <div class="servicio-card reveal delay-1">
+        <div class="servicio-header">
+          <h3 class="servicio-name">Corte Clásico</h3>
+          <span class="servicio-price">$4.500</span>
+        </div>
+        <p class="servicio-desc">Asesoramiento de imagen y corte con tijera o máquina, finalizado con lavado y peinado con productos premium.</p>
+      </div>
+      <div class="servicio-card reveal delay-2">
+        <div class="servicio-header">
+          <h3 class="servicio-name">Arreglo de Barba</h3>
+          <span class="servicio-price">$3.000</span>
+        </div>
+        <p class="servicio-desc">Ritual clásico con toalla caliente, perfilado exacto a navaja y aceites esenciales para hidratar el vello facial.</p>
+      </div>
+      <div class="servicio-card reveal delay-3">
+        <div class="servicio-header">
+          <h3 class="servicio-name">Combo Boss</h3>
+          <span class="servicio-price">$7.000</span>
+        </div>
+        <p class="servicio-desc">La experiencia completa. Corte de cabello y arreglo de barba tradicional en una sola sesión de pura relajación.</p>
+      </div>
+      <div class="servicio-card reveal delay-1">
+        <div class="servicio-header">
+          <h3 class="servicio-name">Experiencia VIP</h3>
+          <span class="servicio-price">$10.000</span>
+        </div>
+        <p class="servicio-desc">Combo Boss + tratamiento capilar de hidratación profunda, mascarilla facial black mask y bebida de cortesía.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="equipo" class="section-padding">
+    <div class="container">
+      <h2 class="section-title reveal">Maestros <span>Barberos</span></h2>
+      <span class="gold-line reveal"></span>
+      <div class="equipo-grid">
+        <div class="barbero-card reveal delay-1">
+          <div class="barbero-img-wrapper">
+            <div class="barbero-img">✂️</div>
+          </div>
+          <h3 class="barbero-name">Tomás</h3>
+          <span class="barbero-role">Especialista en Fades</span>
+          <p class="servicio-desc">6 años perfeccionando degradados y diseños geométricos con precisión quirúrgica.</p>
+        </div>
+        <div class="barbero-card reveal delay-2">
+          <div class="barbero-img-wrapper">
+            <div class="barbero-img">🪒</div>
+          </div>
+          <h3 class="barbero-name">Marcelo</h3>
+          <span class="barbero-role">Afeitado Clásico</span>
+          <p class="servicio-desc">El arte de la vieja escuela. Maestro de la navaja libre y los rituales con toalla caliente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="galeria" class="section-padding container">
+    <h2 class="section-title reveal">Nuestra <span>Galería</span></h2>
+    <span class="gold-line reveal"></span>
+    <div class="galeria-grid">
+      <div class="galeria-item reveal delay-1">
+        <img src="https://picsum.photos/seed/barber1/600/750" alt="Corte BigBosses" loading="lazy">
+        <div class="galeria-overlay"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+      <div class="galeria-item reveal delay-2">
+        <img src="https://picsum.photos/seed/barber2/600/750" alt="Barba BigBosses" loading="lazy">
+        <div class="galeria-overlay"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+      <div class="galeria-item reveal delay-3">
+        <img src="https://picsum.photos/seed/barber3/600/750" alt="Estilo BigBosses" loading="lazy">
+        <div class="galeria-overlay"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonios" class="section-padding">
+    <div class="container reveal">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="var(--gold)" style="margin-bottom: 2rem; opacity: 0.5;"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+      
+      <div class="testimonio-slide active" data-index="0">
+        <p class="testimonio-text">"El mejor corte que tuve en mi vida. Saben exactamente lo que buscás sin demasiadas explicaciones. Nivel superlativo."</p>
+        <span class="testimonio-author">Rodrigo M.</span>
+      </div>
+      <div class="testimonio-slide" data-index="1">
+        <p class="testimonio-text">"El afeitado clásico es un viaje de ida. La atención a los detalles y la higiene del local son impecables."</p>
+        <span class="testimonio-author">Facundo L.</span>
+      </div>
+
+      <div class="slider-dots" id="sliderDots">
+        <div class="dot active" data-dot="0"></div>
+        <div class="dot" data-dot="1"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="section-padding container">
+    <h2 class="section-title reveal">Dónde <span>Encontrarnos</span></h2>
+    <span class="gold-line reveal"></span>
+    <div class="contacto-grid">
+      <div class="contacto-info reveal delay-1">
+        <div class="contact-item">
+          <div class="contact-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div class="contact-text">
+            <strong>Dirección</strong>
+            <span>Gualeguaychú 207, Entre Ríos</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div class="contact-text">
+            <strong>Reservas</strong>
+            <a href="https://wa.me/5493874890666" target="_blank">+549 387 489 0666</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="contact-text">
+            <strong>Horarios</strong>
+            <span>Lun a Sáb — 09:00 a 20:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="mapa-container reveal delay-2">
+        <iframe src="https://maps.google.com/maps?q=Gualeguaychú%20207&t=&z=15&ie=UTF8&iwloc=&output=embed" allowfullscreen="" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-logo">Big<span>Bosses</span></div>
+      <p class="footer-copy">© 2026 BigBosses Premium Grooming. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/5493874890666?text=Hola%20BigBosses%2C%20quiero%20reservar%20un%20turno." target="_blank" class="whatsapp-float">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+
+  <script>
+    // Navbar Scroll & Glassmorphism
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Menú Móvil
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+    function closeMobile() {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Scroll Reveal Intersection Observer
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+    revealEls.forEach(el => observer.observe(el));
+
+    // Testimonios Slider Clean
+    const slides = document.querySelectorAll('.testimonio-slide');
+    const dots = document.querySelectorAll('.dot');
+    let current = 0;
+    let autoplay;
+
+    function showSlide(index) {
+      slides[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      dots[current].classList.add('active');
+    }
+    function startAutoplay() { autoplay = setInterval(() => showSlide(current + 1), 5000); }
+    
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        clearInterval(autoplay);
+        showSlide(+dot.dataset.dot);
+        startAutoplay();
+      });
+    });
+    startAutoplay();
+  </script>
+</body>
+</html>
